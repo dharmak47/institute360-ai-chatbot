@@ -1,0 +1,1036 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Institute 360 – Award-Winning Institute Management Software</title>
+
+  <meta name="description" content="Institute360 is a complete institute monitoring and management platform. Track attendance, monitor faculty performance, analyze academic data, and manage fees — all in one place." />
+
+  <meta property="og:title" content="Institute360 – Institute Management Software" />
+  <meta property="og:description" content="Maximize academic performance with Institute360. Trusted by 5,000+ institutions across India." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- =====================================
+       INSTITUTE360 CHATBOT CSS
+  ====================================== -->
+
+  <style>
+    #i360-chatbot {
+      position: fixed;
+      right: 25px;
+      bottom: 25px;
+      z-index: 99999;
+      font-family: 'Inter', sans-serif;
+    }
+
+    #i360-chat-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #7C3AED, #4F46E5);
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(79,70,229,.3);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    #i360-chat-toggle:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(79,70,229,.4);
+    }
+
+    .i360-chat-icon {
+      font-size: 21px;
+    }
+
+    #i360-chat-panel {
+      position: absolute;
+      right: 0;
+      bottom: 75px;
+      width: 370px;
+      height: 520px;
+      max-height: calc(100vh - 120px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid #e9e5f2;
+      border-radius: 18px;
+      box-shadow: 0 15px 55px rgba(30,20,60,.2);
+    }
+
+    .i360-chat-hidden {
+      display: none !important;
+    }
+
+    .i360-chat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 17px;
+      color: white;
+      background: linear-gradient(135deg,#7C3AED,#4F46E5);
+    }
+
+    .i360-chat-avatar {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.2);
+      font-weight: 800;
+    }
+
+    .i360-chat-heading {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .i360-chat-heading strong {
+      font-size: 14px;
+    }
+
+    .i360-chat-heading small {
+      font-size: 11px;
+      opacity: .85;
+    }
+
+    #i360-chat-close {
+      border: none;
+      background: transparent;
+      color: white;
+      font-size: 27px;
+      cursor: pointer;
+    }
+
+    .i360-chat-messages {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 12px;
+      padding: 17px;
+      overflow-y: auto;
+      background: #faf9fd;
+    }
+
+    .i360-message {
+      max-width: 88%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .i360-bot-message {
+      align-self: flex-start;
+      color: #302b3d;
+      background: white;
+      border: 1px solid #eeeaf5;
+      border-bottom-left-radius: 4px;
+    }
+
+    .i360-user-message {
+      align-self: flex-end;
+      color: white;
+      background: #6d43d8;
+      border-bottom-right-radius: 4px;
+    }
+
+    .i360-error-message {
+      align-self: flex-start;
+      color: #a12828;
+      background: #fff0f0;
+      border: 1px solid #ffd7d7;
+    }
+
+    .i360-chat-sources {
+      align-self: flex-start;
+      max-width: 90%;
+      color: #625b70;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .i360-chat-sources strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .i360-chat-input-area {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 12px;
+      background: white;
+      border-top: 1px solid #eeeaf5;
+    }
+
+    #i360-chat-input {
+      flex: 1;
+      min-width: 0;
+      max-height: 90px;
+      resize: none;
+      padding: 11px 12px;
+      border: 1px solid #e5e0ed;
+      border-radius: 10px;
+      outline: none;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    #i360-chat-input:focus {
+      border-color: #7C3AED;
+    }
+
+    #i360-chat-send {
+      padding: 11px 15px;
+      border: none;
+      border-radius: 10px;
+      background: #7C3AED;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #i360-chat-send:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .i360-chat-footer {
+      padding: 8px;
+      text-align: center;
+      color: #888;
+      background: white;
+      font-size: 10px;
+    }
+
+    @media(max-width:480px) {
+      #i360-chatbot {
+        right: 12px;
+        bottom: 12px;
+      }
+
+      #i360-chat-panel {
+        position: fixed;
+        right: 10px;
+        bottom: 75px;
+        left: 10px;
+        width: auto;
+        height: min(520px,calc(100dvh - 100px));
+      }
+
+      #i360-chat-toggle {
+        padding: 12px 16px;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════
+       TOP NAVBAR
+  ══════════════════════════════ -->
+
+  <header class="navbar" id="navbar">
+
+    <div class="navbar-inner container">
+
+      <a href="#home" class="brand">
+
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M3 11L9 17L19 7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <span>Institute<strong>360</strong></span>
+
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+
+        <a href="#how-it-works">How It Works</a>
+
+        <a href="tel:9566112651" class="nav-phone">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.36 12a19.79 19.79 0 01-3.07-8.67A2 2 0 013.27 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+          </svg>
+          9566112651
+        </a>
+
+        <a href="#demo" class="btn-nav">Schedule a Demo</a>
+
+      </nav>
+
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+
+    </div>
+  </header>
+
+
+  <!-- ══════════════════════════════
+       HERO SECTION
+  ══════════════════════════════ -->
+
+  <section class="hero" id="home">
+
+    <div class="hero-blobs">
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+      <div class="blob b3"></div>
+    </div>
+
+    <div class="container hero-grid">
+
+      <div class="hero-left" data-aos="fade-right">
+
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          Institute 360
+        </div>
+
+        <p class="hero-eyebrow">Maximize Academic Performance with</p>
+
+        <h1 class="hero-h1">
+          Institute 360
+        </h1>
+
+        <ul class="hero-list">
+
+          <li>
+            <svg class="check" viewBox="0 0 20 20" style="width:20px;height:20px;fill:var(--emerald);flex-shrink:0;margin-top:2px">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            2-minute setup with Live Training &amp; Onboarding
+          </li>
+
+          <li>
+            <svg class="check" viewBox="0 0 20 20" style="width:20px;height:20px;fill:var(--emerald);flex-shrink:0;margin-top:2px">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            Track student &amp; faculty performance in real-time
+          </li>
+
+          <li>
+            <svg class="check" viewBox="0 0 20 20" style="width:20px;height:20px;fill:var(--emerald);flex-shrink:0;margin-top:2px">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            Automated fee management &amp; financial analytics
+          </li>
+
+          <li>
+            <svg class="check" viewBox="0 0 20 20" style="width:20px;height:20px;fill:var(--emerald);flex-shrink:0;margin-top:2px">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            Become the most preferred institution in your city
+          </li>
+
+        </ul>
+
+        <div class="hero-ctas">
+          <a href="#demo" class="btn-primary">
+            Schedule a Demo
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </a>
+        </div>
+
+      </div>
+
+      <div class="hero-right" data-aos="fade-left">
+
+        <div class="dashboard-wrapper">
+          <div class="dash-glow"></div>
+          <img src="login_screenshot.png" alt="EduAdmin Dashboard Overview" class="dashboard-img-preview"/>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════
+       DEMO FORM
+  ══════════════════════════════ -->
+
+  <section class="demo-section" id="demo">
+
+    <div class="container demo-grid">
+
+      <div class="demo-left" data-aos="fade-right">
+
+        <div class="section-tag">Free Demo</div>
+
+        <h2>
+          See It in Action,<br>
+          <span class="grad-text">Schedule a Demo Now</span>
+        </h2>
+
+        <p class="demo-desc">Our team will set it up for you in under 2 minutes.</p>
+
+        <ul class="demo-perks">
+          <li><span class="perk-check">✓</span> Personalized walkthrough by an expert</li>
+          <li><span class="perk-check">✓</span> Live Q&amp;A session</li>
+          <li><span class="perk-check">✓</span> Custom setup for your institute</li>
+          <li><span class="perk-check">✓</span> Onboarding assistance at zero cost</li>
+        </ul>
+
+        <div class="demo-contact">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.36 12a19.79 19.79 0 01-3.07-8.67A2 2 0 013.27 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+          </svg>
+          Or call us at <a href="tel:9566112651">9566112651</a>
+        </div>
+
+      </div>
+
+      <div class="demo-right" data-aos="fade-left">
+
+        <div class="form-card">
+
+          <form id="demoForm" novalidate>
+
+            <div class="form-row">
+
+              <div class="form-group">
+                <label for="fName">First Name *</label>
+                <input type="text" id="fName" name="First Name" placeholder="Rahul" required/>
+              </div>
+
+              <div class="form-group">
+                <label for="lName">Last Name *</label>
+                <input type="text" id="lName" name="Last Name" placeholder="Sharma" required/>
+              </div>
+
+            </div>
+
+            <div class="form-group">
+              <label for="email">Work Email *</label>
+              <input type="email" id="email" name="Email" placeholder="rahul@institutename.com" required/>
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Phone Number *</label>
+              <input type="tel" id="phone" name="Phone Number" placeholder="+91 98765 43210" required/>
+            </div>
+
+            <div class="form-group">
+              <label for="instName">Institute Name *</label>
+              <input type="text" id="instName" name="Institute Name" placeholder="Your Institute Name" required/>
+            </div>
+
+            <div class="form-row">
+
+              <div class="form-group">
+                <label for="students">No. of Students</label>
+                <select id="students" name="Number of Students">
+                  <option value="">Select Range</option>
+                  <option>Less than 500</option>
+                  <option>500 – 2,000</option>
+                  <option>2,000 – 10,000</option>
+                  <option>10,000+</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="instType">Institute Type</label>
+                <select id="instType" name="Institute Type">
+                  <option value="">Select Type</option>
+                  <option>School (K-12)</option>
+                  <option>College / University</option>
+                  <option>Coaching Institute</option>
+                  <option>Vocational Training</option>
+                  <option>Other</option>
+                </select>
+              </div>
+
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">
+              <span>Schedule My Free Demo</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+
+            <p class="form-note">🔒 Your data is 100% secure. We never share it with third parties.</p>
+
+          </form>
+
+          <div class="form-success" id="formSuccess">
+            <div class="success-emoji">🎉</div>
+            <h3>Demo Scheduled!</h3>
+            <p>Our expert will reach out within 24 hours.</p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════
+       FEATURES TABS
+  ══════════════════════════════ -->
+
+  <section class="features-section" id="features">
+
+    <div class="container">
+
+      <div class="section-header">
+        <div class="section-tag">Features</div>
+        <h2 class="section-title">Institute 360 has all the features you need</h2>
+        <p class="section-sub">Streamline your institute operations with actionable insights.</p>
+      </div>
+
+      <div class="tabs-wrapper">
+
+        <div class="tabs-nav" role="tablist">
+
+          <button class="tab-btn active" data-tab="performance" role="tab" aria-selected="true">
+            📈 Performance
+          </button>
+
+          <button class="tab-btn" data-tab="payments" role="tab">
+            💳 Fees &amp; Payments
+          </button>
+
+          <button class="tab-btn" data-tab="courses" role="tab">
+            📚 Course Portal
+          </button>
+
+        </div>
+
+        <div class="tab-pane active" id="tab-performance">
+
+          <div class="tab-layout">
+
+            <div class="tab-text" data-aos="fade-right">
+              <span class="feature-badge">Performance</span>
+              <h3>Performance Monitoring</h3>
+
+              <p>
+                Gain comprehensive insights into your institution.
+                Manage students, track progress, and provide seamless access for everyone.
+              </p>
+
+              <ul class="feature-points">
+                <li><span>📱</span> Mobile &amp; web-based Login</li>
+              </ul>
+
+              <a href="#demo" class="btn-primary">Schedule a Demo →</a>
+            </div>
+
+            <div class="tab-visual" data-aos="fade-left">
+              <img src="dashboard_screenshot.png" alt="Performance Dashboard" class="dashboard-img-preview"/>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="tab-pane" id="tab-payments">
+
+          <div class="tab-layout">
+
+            <div class="tab-text">
+              <span class="feature-badge">Fees &amp; Payments</span>
+              <h3>Simplified Fee Management</h3>
+
+              <p>
+                Automate your fee collections, view detailed payment history,
+                and generate digital invoices and receipts instantly.
+              </p>
+
+              <ul class="feature-points">
+                <li><span>💳</span> Online Payment Gateway Integration</li>
+                <li><span>🧾</span> Automated Invoices &amp; Receipts</li>
+              </ul>
+
+              <a href="#demo" class="btn-primary">Schedule a Demo →</a>
+            </div>
+
+            <div class="tab-visual">
+              <img src="payments_screenshot.png" alt="Fees and Payments" class="dashboard-img-preview"/>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="tab-pane" id="tab-courses">
+
+          <div class="tab-layout">
+
+            <div class="tab-text">
+              <span class="feature-badge">Course Portal</span>
+              <h3>Centralized Learning Portal</h3>
+
+              <p>
+                Provide students with a dedicated portal to access their courses,
+                track their learning progress, and download certificates.
+              </p>
+
+              <ul class="feature-points">
+                <li><span>📚</span> Course Registration &amp; Tracking</li>
+                <li><span>🎓</span> Auto-generated Certificates</li>
+              </ul>
+
+              <a href="#demo" class="btn-primary">Schedule a Demo →</a>
+            </div>
+
+            <div class="tab-visual">
+              <img src="courses_screenshot.png" alt="Course Portal" class="dashboard-img-preview"/>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════
+       HOW IT WORKS
+  ══════════════════════════════ -->
+
+  <section class="how-section" id="how-it-works">
+
+    <div class="container">
+
+      <div class="section-header">
+        <h2 class="section-title">How does Institute 360 work?</h2>
+        <p class="section-sub">Straight to productivity in under 2 minutes</p>
+      </div>
+
+      <div class="steps-grid">
+
+        <div class="step-card" data-aos="fade-up" data-aos-delay="0">
+          <div class="step-num">01</div>
+          <div class="step-icon">👥</div>
+          <h3>Invite Your Team</h3>
+          <p>Add faculty, staff &amp; administrators to the platform with just an email invite.</p>
+        </div>
+
+        <div class="step-arrow">→</div>
+
+        <div class="step-card" data-aos="fade-up" data-aos-delay="100">
+          <div class="step-num">02</div>
+          <div class="step-icon">📱</div>
+          <h3>Students Check In</h3>
+          <p>Students and staff check in via the mobile or web module — attendance is auto-captured.</p>
+        </div>
+
+        <div class="step-arrow">→</div>
+
+        <div class="step-card" data-aos="fade-up" data-aos-delay="200">
+          <div class="step-num">03</div>
+          <div class="step-icon">📊</div>
+          <h3>View Analytics</h3>
+          <p>That's it! Your dashboard populates instantly with real-time data and insights.</p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════
+       FOOTER
+  ══════════════════════════════ -->
+
+  <footer class="footer">
+
+    <div class="container footer-grid">
+
+      <div class="footer-brand">
+
+        <a href="#home" class="brand">
+
+          <div class="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <path d="M3 11L9 17L19 7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <span>Institute<strong>360</strong></span>
+
+        </a>
+
+        <p>Empowering institutions with data-driven insights to deliver exceptional education.</p>
+
+        <div class="footer-socials">
+          <a href="https://linkedin.com/company/institute360" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
+          <a href="https://x.com/institute360" target="_blank" rel="noopener noreferrer" aria-label="Twitter">𝕏</a>
+        </div>
+
+      </div>
+
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#how-it-works">How It Works</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#">About Us</a>
+        <a href="#">Contact</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="tel:9566112651">📞 9566112651</a>
+        <a href="mailto:adminnutech@gmail.com">✉ adminnutech@gmail.com</a>
+
+        <p class="footer-addr">
+          NuTech Computers, First Floor,<br>
+          3/25, Karambakkam, Raheswari Nagar,<br>
+          Porur, Chennai, Tamil Nadu 600116
+        </p>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+
+      <p>© 2026 Institute 360. All rights reserved.</p>
+
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Cookie Policy</a>
+      </div>
+
+    </div>
+
+  </footer>
+
+
+  <!-- ══════════════════════════════
+       FLOATING AI CHATBOT
+  ══════════════════════════════ -->
+
+  <div id="i360-chatbot">
+
+    <button
+      id="i360-chat-toggle"
+      type="button"
+      aria-label="Open Institute360 AI Assistant"
+      aria-expanded="false"
+      aria-controls="i360-chat-panel">
+
+      <span class="i360-chat-icon">✦</span>
+      <span>Ask Institute360</span>
+
+    </button>
+
+    <section
+      id="i360-chat-panel"
+      class="i360-chat-hidden"
+      aria-label="Institute360 AI Assistant">
+
+      <header class="i360-chat-header">
+
+        <div class="i360-chat-avatar">360</div>
+
+        <div class="i360-chat-heading">
+          <strong>Institute360 Assistant</strong>
+          <small>AI-powered knowledge assistant</small>
+        </div>
+
+        <button
+          id="i360-chat-close"
+          type="button"
+          aria-label="Close chatbot">
+          ×
+        </button>
+
+      </header>
+
+      <div
+        id="i360-chat-messages"
+        class="i360-chat-messages"
+        aria-live="polite"
+        aria-relevant="additions text">
+
+        <div class="i360-message i360-bot-message">
+          Hello! Welcome to Institute360.
+
+          I'm your AI assistant. Ask me questions about institute information,
+          courses, admissions, or your uploaded knowledge-base documents.
+        </div>
+
+      </div>
+
+      <div class="i360-chat-input-area">
+
+        <textarea
+          id="i360-chat-input"
+          rows="1"
+          maxlength="2000"
+          placeholder="Type your question..."
+          aria-label="Your question"></textarea>
+
+        <button id="i360-chat-send" type="button">
+          Send
+        </button>
+
+      </div>
+
+      <div class="i360-chat-footer">
+        Powered by Institute360 AI
+      </div>
+
+    </section>
+
+  </div>
+
+
+  <!-- =====================================
+       EXISTING WEBSITE JAVASCRIPT
+  ====================================== -->
+
+  <script src="app.js"></script>
+
+
+  <!-- =====================================
+       INSTITUTE360 CHATBOT JAVASCRIPT
+  ====================================== -->
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+
+    const toggle = document.getElementById("i360-chat-toggle");
+    const close = document.getElementById("i360-chat-close");
+    const panel = document.getElementById("i360-chat-panel");
+    const input = document.getElementById("i360-chat-input");
+    const send = document.getElementById("i360-chat-send");
+    const messages = document.getElementById("i360-chat-messages");
+
+    // Local Node.js backend.
+    // The browser and Node.js backend must run on the same computer.
+    const CHAT_API = "http://localhost:5000/api/chat";
+
+    let sessionId = null;
+    let isSending = false;
+
+    function openChat() {
+      panel.classList.remove("i360-chat-hidden");
+      toggle.setAttribute("aria-expanded", "true");
+      input.focus();
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function closeChat() {
+      panel.classList.add("i360-chat-hidden");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.focus();
+    }
+
+    toggle.addEventListener("click", function () {
+      if (panel.classList.contains("i360-chat-hidden")) {
+        openChat();
+      } else {
+        closeChat();
+      }
+    });
+
+    close.addEventListener("click", closeChat);
+
+    function addMessage(text, type) {
+      const message = document.createElement("div");
+
+      message.className = "i360-message " + type;
+      message.textContent = text;
+
+      messages.appendChild(message);
+      messages.scrollTop = messages.scrollHeight;
+
+      return message;
+    }
+
+    function addSources(sources) {
+      if (!Array.isArray(sources) || sources.length === 0) {
+        return;
+      }
+
+      const sourceBox = document.createElement("div");
+      sourceBox.className = "i360-chat-sources";
+
+      const heading = document.createElement("strong");
+      heading.textContent = "Retrieved sources:";
+
+      sourceBox.appendChild(heading);
+
+      const list = document.createElement("ul");
+
+      sources.forEach(function (source) {
+        const item = document.createElement("li");
+
+        const fileName = source.file_name || "Unknown file";
+        const dataset = source.dataset || "Unknown dataset";
+        const row = source.row_number;
+
+        item.textContent =
+          fileName + " (" + dataset +
+          (row !== null && row !== undefined
+            ? ", row " + row
+            : "") + ")";
+
+        list.appendChild(item);
+      });
+
+      sourceBox.appendChild(list);
+      messages.appendChild(sourceBox);
+
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    async function sendMessage() {
+
+      const question = input.value.trim();
+
+      if (!question || isSending) {
+        return;
+      }
+
+      addMessage(question, "i360-user-message");
+
+      input.value = "";
+      input.style.height = "auto";
+
+      isSending = true;
+      send.disabled = true;
+      send.textContent = "...";
+
+      const loadingMessage = addMessage(
+        "Thinking and searching the knowledge base...",
+        "i360-bot-message"
+      );
+
+      try {
+
+        const response = await fetch(CHAT_API, {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+            message: question,
+            session_id: sessionId
+          })
+        });
+
+        let data;
+
+        try {
+          data = await response.json();
+        } catch {
+          throw new Error(
+            "The backend returned an invalid response. Check the Node.js server."
+          );
+        }
+
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.error || "The chatbot could not process your question."
+          );
+        }
+
+        if (typeof data.reply !== "string" || !data.reply.trim()) {
+          throw new Error("The backend returned an empty answer.");
+        }
+
+        sessionId = data.session_id || sessionId;
+
+        loadingMessage.textContent = data.reply;
+
+        addSources(data.sources);
+
+      } catch (error) {
+
+        loadingMessage.classList.add("i360-error-message");
+
+        if (
+          error.name === "TypeError" ||
+          error.message.includes("Failed to fetch")
+        ) {
+          loadingMessage.textContent =
+            "Unable to connect to the chatbot backend. " +
+            "Please make sure your Node.js server, Ollama, " +
+            "and Qdrant are running.";
+        } else {
+          loadingMessage.textContent =
+            "Chatbot error: " + error.message;
+        }
+
+        console.error("Institute360 chatbot error:", error);
+
+      } finally {
+
+        isSending = false;
+        send.disabled = false;
+        send.textContent = "Send";
+        input.focus();
+
+      }
+    }
+
+    send.addEventListener("click", sendMessage);
+
+    input.addEventListener("keydown", function (event) {
+
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+
+    });
+
+    input.addEventListener("input", function () {
+      input.style.height = "auto";
+      input.style.height =
+        Math.min(input.scrollHeight, 90) + "px";
+    });
+
+  });
+  </script>
+
+</body>
+</html>
