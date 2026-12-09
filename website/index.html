@@ -843,7 +843,7 @@
 
     // Local Node.js backend.
     // The browser and Node.js backend must run on the same computer.
-    const CHAT_API = "http://localhost:5000/api/chat";
+   const CHAT_API = "http://127.0.0.1:3000/api/chat";
 
     let sessionId = null;
     let isSending = false;
@@ -944,7 +944,7 @@
 
       try {
 
-        const response = await fetch(CHAT_API, {
+              const response = await fetch(CHAT_API, {
           method: "POST",
 
           headers: {
@@ -952,22 +952,18 @@
           },
 
           body: JSON.stringify({
-            message: question,
-            session_id: sessionId
+            messages: [
+              {
+                role: "user",
+                content: question
+              }
+            ]
           })
         });
 
-        let data;
+        const data = await response.json();
 
-        try {
-          data = await response.json();
-        } catch {
-          throw new Error(
-            "The backend returned an invalid response. Check the Node.js server."
-          );
-        }
-
-        if (!response.ok || !data.success) {
+        if (!response.ok) {
           throw new Error(
             data.error || "The chatbot could not process your question."
           );
@@ -977,12 +973,7 @@
           throw new Error("The backend returned an empty answer.");
         }
 
-        sessionId = data.session_id || sessionId;
-
         loadingMessage.textContent = data.reply;
-
-        addSources(data.sources);
-
       } catch (error) {
 
         loadingMessage.classList.add("i360-error-message");
