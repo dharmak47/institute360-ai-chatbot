@@ -1,0 +1,17 @@
+# Node.js
+node_modules/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Backup files
+*.backup
+*.bak
+
+# Logs
+*.log
