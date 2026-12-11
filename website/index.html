@@ -843,7 +843,7 @@
 
     // Local Node.js backend.
     // The browser and Node.js backend must run on the same computer.
-   const CHAT_API = "http://127.0.0.1:3000/api/chat";
+   const CHAT_API = "http://127.0.0.1:5000/api/chat";
 
     let sessionId = null;
     let isSending = false;
@@ -951,17 +951,14 @@
             "Content-Type": "application/json"
           },
 
-          body: JSON.stringify({
-            messages: [
-              {
-                role: "user",
-                content: question
-              }
-            ]
-          })
+         body: JSON.stringify({
+             message: question,
+             session_id: sessionId
+             })
         });
 
         const data = await response.json();
+        sessionId = data.session_id || sessionId;
 
         if (!response.ok) {
           throw new Error(
