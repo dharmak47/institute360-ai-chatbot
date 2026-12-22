@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institute 360 | Admin Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+
+    <div class="admin-login-card">
+        <div class="admin-logo">✦</div>
+
+        <h1>Institute 360</h1>
+        <p class="admin-subtitle">Administrator Portal</p>
+
+        <h2>Welcome Back</h2>
+        <p class="admin-description">Sign in to manage college documents.</p>
+
+        <form id="adminLoginForm">
+            <label for="adminUsername">Username</label>
+            <input
+                type="text"
+                id="adminUsername"
+                placeholder="Enter username"
+                required
+            >
+
+            <label for="adminPassword">Password</label>
+            <input
+                type="password"
+                id="adminPassword"
+                placeholder="Enter password"
+                required
+            >
+
+            <p id="loginError" class="login-error"></p>
+
+            <button type="submit" class="admin-login-btn">
+                Sign In
+            </button>
+        </form>
+
+        <a href="index.html" class="back-to-chat">← Back to Chatbot</a>
+    </div>
+
+    <script>
+        document.getElementById("adminLoginForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const username = document.getElementById("adminUsername").value;
+            const password = document.getElementById("adminPassword").value;
+            const error = document.getElementById("loginError");
+
+            if (username === "admin" && password === "admin") {
+                window.location.href = "upload.html";
+            } else {
+                error.textContent = "Invalid username or password.";
+            }
+        });
+    </script>
+
+</body>
+</html>
