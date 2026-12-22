@@ -1,11 +1,10 @@
 
 // =====================================
-// INSTITUTE 360 - CHATBOT FUNCTIONALITY
+// Institute 360 - CHATBOT FUNCTIONALITY
 // =====================================
 
-// Backend API URL
+// API URL
 const API_BASE_URL = "http://127.0.0.1:8000";
-
 
 // =====================================
 // GET HTML ELEMENTS
@@ -49,7 +48,7 @@ try {
     if (!Array.isArray(chats)) {
         chats = [];
     }
-} catch (error) {
+} catch {
     chats = [];
 }
 
@@ -63,11 +62,7 @@ let typingElement = null;
 // =====================================
 
 function saveChats() {
-    try {
-        localStorage.setItem("novaChats", JSON.stringify(chats));
-    } catch (error) {
-        console.error("Unable to save chats:", error);
-    }
+    localStorage.setItem("novaChats", JSON.stringify(chats));
 }
 
 
@@ -179,9 +174,6 @@ function renderHistory() {
 
     chats.forEach(chat => {
 
-        chat.title = chat.title || "New Chat";
-        chat.messages = Array.isArray(chat.messages) ? chat.messages : [];
-
         if (!chat.title.toLowerCase().includes(search)) {
             return;
         }
@@ -246,10 +238,10 @@ function renderHistory() {
             menu.style.top = Math.max(5, menuTop) + "px";
             menu.style.left = Math.max(5, rect.right - 135) + "px";
 
-            // RENAME CHAT
+            // RENAME
 
             const renameBtn = document.createElement("button");
-            renameBtn.textContent = "✎ Rename";
+            renameBtn.textContent = "✎  Rename";
 
             renameBtn.addEventListener("click", () => {
 
@@ -271,10 +263,10 @@ function renderHistory() {
 
             });
 
-            // DELETE CHAT
+            // DELETE
 
             const deleteBtn = document.createElement("button");
-            deleteBtn.textContent = "⌫ Delete";
+            deleteBtn.textContent = "⌫  Delete";
             deleteBtn.className = "delete-btn";
 
             deleteBtn.addEventListener("click", () => {
@@ -310,13 +302,20 @@ function renderHistory() {
 
             setTimeout(() => {
 
-                document.addEventListener("click", function closeMenu() {
+                document.addEventListener(
+                    "click",
+                    function closeMenu() {
 
-                    menu.remove();
+                        menu.remove();
 
-                    document.removeEventListener("click", closeMenu);
+                        document.removeEventListener(
+                            "click",
+                            closeMenu
+                        );
 
-                }, { once: true });
+                    },
+                    { once: true }
+                );
 
             }, 0);
 
@@ -332,7 +331,7 @@ function renderHistory() {
 }
 
 
-// SEARCH CHAT HISTORY
+// SEARCH HISTORY
 
 searchChats.addEventListener("input", renderHistory);
 
@@ -347,11 +346,11 @@ function renderChat() {
 
     const chat = getActiveChat();
 
-    if (!chat || !chat.messages || chat.messages.length === 0) {
+    if (!chat || chat.messages.length === 0) {
 
         welcome.style.display = "block";
-        return;
 
+        return;
     }
 
     welcome.style.display = "none";
@@ -368,216 +367,6 @@ function renderChat() {
 
 
 // =====================================
-// INLINE MARKDOWN FORMATTING
-// =====================================
-
-function addInlineFormatting(element, value) {
-
-    const pattern = /(\*\*[\s\S]+?\*\*|`[^`]+`|\*[^*\n]+\*)/g;
-
-    const parts = String(value).split(pattern);
-
-    parts.forEach(part => {
-
-        if (part.startsWith("**") && part.endsWith("**")) {
-
-            const bold = document.createElement("strong");
-            bold.textContent = part.slice(2, -2);
-            element.appendChild(bold);
-
-        } else if (part.startsWith("`") && part.endsWith("`")) {
-
-            const code = document.createElement("code");
-            code.textContent = part.slice(1, -1);
-            element.appendChild(code);
-
-        } else if (part.startsWith("*") && part.endsWith("*")) {
-
-            const italic = document.createElement("em");
-            italic.textContent = part.slice(1, -1);
-            element.appendChild(italic);
-
-        } else {
-
-            element.appendChild(document.createTextNode(part));
-
-        }
-
-    });
-
-}
-
-
-// =====================================
-// MARKDOWN MESSAGE FORMATTING
-// =====================================
-
-function formatMessage(content, text) {
-
-    const lines = String(text).split("\n");
-
-    let currentList = null;
-    let codeMode = false;
-    let codeContent = [];
-
-    function closeList() {
-        currentList = null;
-    }
-
-    function addCodeBlock() {
-
-        const pre = document.createElement("pre");
-        const code = document.createElement("code");
-
-        code.textContent = codeContent.join("\n");
-
-        pre.appendChild(code);
-        content.appendChild(pre);
-
-    }
-
-    lines.forEach(line => {
-
-        const trimmed = line.trim();
-
-        // CODE BLOCKS
-
-        if (trimmed.startsWith("```")) {
-
-            if (!codeMode) {
-
-                closeList();
-
-                codeMode = true;
-                codeContent = [];
-
-            } else {
-
-                addCodeBlock();
-                codeMode = false;
-
-            }
-
-            return;
-
-        }
-
-        if (codeMode) {
-
-            codeContent.push(line);
-            return;
-
-        }
-
-        // EMPTY LINES
-
-        if (!trimmed) {
-
-            closeList();
-            return;
-
-        }
-
-        // HEADINGS
-
-        const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
-
-        if (headingMatch) {
-
-            closeList();
-
-            const heading = document.createElement(
-                "h" + headingMatch[1].length
-            );
-
-            addInlineFormatting(heading, headingMatch[2]);
-
-            content.appendChild(heading);
-            return;
-
-        }
-
-        // NUMBERED LIST
-
-        const numberMatch = trimmed.match(/^\d+\.\s+(.+)$/);
-
-        if (numberMatch) {
-
-            if (!currentList || currentList.tagName !== "OL") {
-
-                closeList();
-
-                currentList = document.createElement("ol");
-                content.appendChild(currentList);
-
-            }
-
-            const item = document.createElement("li");
-
-            addInlineFormatting(item, numberMatch[1]);
-
-            currentList.appendChild(item);
-            return;
-
-        }
-
-        // BULLET LIST
-
-        const bulletMatch = trimmed.match(/^[-*]\s+(.+)$/);
-
-        if (bulletMatch) {
-
-            if (!currentList || currentList.tagName !== "UL") {
-
-                closeList();
-
-                currentList = document.createElement("ul");
-                content.appendChild(currentList);
-
-            }
-
-            const item = document.createElement("li");
-
-            addInlineFormatting(item, bulletMatch[1]);
-
-            currentList.appendChild(item);
-            return;
-
-        }
-
-        // HORIZONTAL LINE
-
-        if (/^[-*_]{3,}$/.test(trimmed)) {
-
-            closeList();
-
-            content.appendChild(document.createElement("hr"));
-            return;
-
-        }
-
-        // NORMAL PARAGRAPH
-
-        closeList();
-
-        const paragraph = document.createElement("p");
-
-        addInlineFormatting(paragraph, trimmed);
-
-        content.appendChild(paragraph);
-
-    });
-
-    // HANDLE UNFINISHED CODE BLOCK
-
-    if (codeMode) {
-        addCodeBlock();
-    }
-
-}
-
-
-// =====================================
 // ADD MESSAGE TO SCREEN
 // =====================================
 
@@ -586,20 +375,16 @@ function addMessageToScreen(text, sender) {
     const message = document.createElement("div");
     message.className = "message " + sender;
 
-    // MESSAGE LABEL
-
     const label = document.createElement("div");
     label.className = "message-label";
 
     label.textContent =
         sender === "user" ? "You" : "✦ Institute 360";
 
-    // MESSAGE CONTENT
-
     const content = document.createElement("div");
     content.className = "message-content";
 
-    formatMessage(content, text);
+    content.textContent = text;
 
     message.appendChild(label);
     message.appendChild(content);
@@ -612,7 +397,6 @@ function addMessageToScreen(text, sender) {
         actions.className = "message-actions";
 
         const copyBtn = document.createElement("button");
-
         copyBtn.textContent = "▢ Copy";
         copyBtn.title = "Copy response";
 
@@ -620,15 +404,17 @@ function addMessageToScreen(text, sender) {
 
             try {
 
-                await navigator.clipboard.writeText(String(text));
+                await navigator.clipboard.writeText(text);
 
                 copyBtn.textContent = "✓ Copied";
 
                 setTimeout(() => {
+
                     copyBtn.textContent = "▢ Copy";
+
                 }, 1500);
 
-            } catch (error) {
+            } catch {
 
                 alert("Unable to copy. Please select the text manually.");
 
@@ -652,14 +438,13 @@ function addMessageToScreen(text, sender) {
 
 function showTyping() {
 
-    removeTyping();
-
     typingElement = document.createElement("div");
     typingElement.className = "typing";
 
     for (let i = 0; i < 3; i++) {
 
         const dot = document.createElement("span");
+
         typingElement.appendChild(dot);
 
     }
@@ -676,9 +461,59 @@ function removeTyping() {
     if (typingElement) {
 
         typingElement.remove();
+
         typingElement = null;
 
     }
+
+}
+
+
+// =====================================
+// DEMO BOT RESPONSE
+// =====================================
+
+// Kept unchanged for future reference.
+// The chatbot now gets its response from FastAPI.
+
+function generateDemoResponse(question) {
+
+    const q = question.toLowerCase();
+
+    if (
+        q.includes("artificial intelligence") ||
+        q.includes("what is ai")
+    ) {
+
+        return "Artificial Intelligence (AI) is a technology that allows computers to perform tasks that normally require human intelligence. For example, answering questions, recognizing images and understanding language.\n\nExamples include ChatGPT, virtual assistants and recommendation systems.";
+
+    }
+
+    if (q.includes("machine learning")) {
+
+        return "Machine Learning is a branch of Artificial Intelligence. It allows computers to learn patterns from data and make predictions without being explicitly programmed for every task.\n\nExamples include spam detection, movie recommendations and house price prediction.";
+
+    }
+
+    if (q.includes("python")) {
+
+        return "Python is a beginner-friendly programming language used in web development, automation, data science and Artificial Intelligence.\n\nSome popular Python libraries are NumPy, Pandas, Matplotlib and Scikit-learn.";
+
+    }
+
+    if (q.includes("project ideas")) {
+
+        return "Here are some project ideas:\n\n1. AI Career Guidance System\n2. Fake News Detection\n3. Student Performance Prediction\n4. Chatbot using Python\n5. Movie Recommendation System\n6. Sentiment Analysis System\n\nYou can build these using Python and machine learning.";
+
+    }
+
+    if (q.includes("email") || q.includes("write")) {
+
+        return "I can help you draft professional emails, messages and documents. Please provide the topic and the details you want included.\n\nNote: This is currently a demo response, not a connected AI model.";
+
+    }
+
+    return "Thanks for your message! I'm currently running in demo mode.\n\nYour chatbot interface is working correctly. To receive intelligent, context-aware answers to any question, we'll connect a real AI model through a backend.\n\nYour message was: " + question;
 
 }
 
@@ -695,12 +530,8 @@ async function sendMessage() {
     if (!text && !selectedFile) return;
 
     // FILE UPLOAD IS NOT SUPPORTED YET
-
     if (selectedFile) {
-
-        alert(
-            "File uploads are not supported yet. Your file will not be uploaded."
-        );
+        alert("File uploads will be available in a later phase. Your file will not be uploaded.");
 
         selectedFile = null;
         fileInput.value = "";
@@ -712,9 +543,7 @@ async function sendMessage() {
     let chat = getActiveChat();
 
     // CREATE NEW CHAT
-
     if (!chat) {
-
         chat = {
             id: Date.now(),
             title: "New Chat",
@@ -727,7 +556,6 @@ async function sendMessage() {
     }
 
     // SAVE USER MESSAGE
-
     chat.messages.push({
         text: text,
         sender: "user"
@@ -754,31 +582,24 @@ async function sendMessage() {
 
     showTyping();
 
-    try {
+    let botMessageElement = null;
 
-        // PREPARE CONVERSATION HISTORY
+    try {
 
         const conversationHistory = chat.messages
             .slice(0, -1)
-            .slice(-6)
             .map(message => ({
-                role: message.sender === "user"
-                    ? "user"
-                    : "assistant",
+                role: message.sender === "user" ? "user" : "assistant",
                 content: message.text
             }));
-
-        // SEND REQUEST TO FASTAPI
 
         const response = await fetch(
             `${API_BASE_URL}/api/chat`,
             {
                 method: "POST",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify({
                     conversation_id: chat.conversationId || null,
                     message: text,
@@ -788,9 +609,7 @@ async function sendMessage() {
         );
 
         if (!response.ok) {
-            throw new Error(
-                "API request failed: " + response.status
-            );
+            throw new Error("API request failed: " + response.status);
         }
 
         if (!response.body) {
@@ -799,24 +618,17 @@ async function sendMessage() {
 
         removeTyping();
 
-        // CREATE BOT MESSAGE
-
-        const botMessage = {
-            text: "",
-            sender: "bot",
-            sources: []
-        };
-
         const currentChat = chats.find(c => c.id === chatId);
 
         if (!currentChat) return;
 
-        currentChat.messages.push(botMessage);
+        let reply = "";
+        let sources = [];
+        let buffer = "";
 
-        // CREATE MESSAGE ELEMENT
-
-        const messageElement = document.createElement("div");
-        messageElement.className = "message bot";
+        // CREATE BOT MESSAGE ELEMENT
+        botMessageElement = document.createElement("div");
+        botMessageElement.className = "message bot";
 
         const label = document.createElement("div");
         label.className = "message-label";
@@ -825,6 +637,79 @@ async function sendMessage() {
         const content = document.createElement("div");
         content.className = "message-content";
 
+        botMessageElement.appendChild(label);
+        botMessageElement.appendChild(content);
+
+        if (activeChatId === chatId) {
+            messages.appendChild(botMessageElement);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        // READ NDJSON STREAM
+        while (true) {
+
+            const { value, done } = await reader.read();
+
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+
+            const lines = buffer.split("\n");
+
+            buffer = lines.pop();
+
+            for (const line of lines) {
+
+                if (!line.trim()) continue;
+
+                const data = JSON.parse(line);
+
+                if (data.type === "start") {
+                    currentChat.conversationId = data.conversation_id;
+                }
+
+                else if (data.type === "token") {
+                    reply += data.content;
+                    content.textContent = reply;
+                    scrollToBottom();
+                }
+
+                else if (data.type === "sources") {
+                    sources = data.sources || [];
+                }
+
+                else if (data.type === "error") {
+                    throw new Error(data.content);
+                }
+            }
+        }
+
+        // PROCESS REMAINING DATA
+        if (buffer.trim()) {
+
+            const data = JSON.parse(buffer);
+
+            if (data.type === "start") {
+                currentChat.conversationId = data.conversation_id;
+            }
+
+            else if (data.type === "token") {
+                reply += data.content;
+                content.textContent = reply;
+            }
+
+            else if (data.type === "sources") {
+                sources = data.sources || [];
+            }
+
+            else if (data.type === "error") {
+                throw new Error(data.content);
+            }
+        }
+
+        // ADD COPY BUTTON
         const actions = document.createElement("div");
         actions.className = "message-actions";
 
@@ -835,10 +720,7 @@ async function sendMessage() {
         copyBtn.addEventListener("click", async () => {
 
             try {
-
-                await navigator.clipboard.writeText(
-                    botMessage.text
-                );
+                await navigator.clipboard.writeText(reply);
 
                 copyBtn.textContent = "✓ Copied";
 
@@ -846,151 +728,51 @@ async function sendMessage() {
                     copyBtn.textContent = "▢ Copy";
                 }, 1500);
 
-            } catch (error) {
-
-                alert(
-                    "Unable to copy. Please select the text manually."
-                );
+            } catch {
+                alert("Unable to copy. Please select the text manually.");
             }
         });
 
         actions.appendChild(copyBtn);
+        botMessageElement.appendChild(actions);
 
-        messageElement.appendChild(label);
-        messageElement.appendChild(content);
-        messageElement.appendChild(actions);
-
-        if (activeChatId === chatId) {
-            messages.appendChild(messageElement);
-        }
-
-        // READ STREAMING RESPONSE
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-
-        let buffer = "";
-
-        async function processLine(line) {
-
-            if (!line.trim()) return;
-
-            const data = JSON.parse(line);
-
-            // CONVERSATION ID
-
-            if (data.type === "start") {
-
-                currentChat.conversationId =
-                    data.conversation_id;
-            }
-
-            // RECEIVE AI TOKENS
-
-            else if (data.type === "token") {
-
-                botMessage.text += data.content;
-
-                if (
-                    activeChatId === chatId &&
-                    messageElement.isConnected
-                ) {
-
-                    content.innerHTML = "";
-
-                    formatMessage(
-                        content,
-                        botMessage.text
-                    );
-
-                    scrollToBottom();
-                }
-            }
-
-            // RECEIVE SOURCES
-
-            else if (data.type === "sources") {
-
-                botMessage.sources = data.sources || [];
-            }
-
-            // HANDLE STREAM ERROR
-
-            else if (data.type === "error") {
-
-                throw new Error(data.content);
-            }
-        }
-
-        while (true) {
-
-            const { value, done } = await reader.read();
-
-            if (done) break;
-
-            buffer += decoder.decode(
-                value,
-                { stream: true }
-            );
-
-            const lines = buffer.split("\n");
-
-            buffer = lines.pop();
-
-            for (const line of lines) {
-                await processLine(line);
-            }
-        }
-
-        // PROCESS REMAINING DATA
-
-        buffer += decoder.decode();
-
-        if (buffer.trim()) {
-            await processLine(buffer);
-        }
-
-        // HANDLE EMPTY RESPONSE
-
-        if (!botMessage.text.trim()) {
-
-            botMessage.text =
-                "The assistant returned an empty response.";
-        }
-
-        // SAVE COMPLETED RESPONSE
+        // SAVE BOT RESPONSE AND SOURCES
+        currentChat.messages.push({
+            text: reply,
+            sender: "bot",
+            sources: sources
+        });
 
         saveChats();
 
         if (activeChatId === chatId) {
-            renderChat();
+            scrollToBottom();
         }
-
-        renderHistory();
 
     } catch (error) {
 
         removeTyping();
 
-        console.error("Chat Streaming Error:", error);
+        if (botMessageElement) {
+            botMessageElement.remove();
+        }
 
         const currentChat = chats.find(c => c.id === chatId);
 
         if (!currentChat) return;
 
-        const errorMessage = {
-            text: error.message ||
-                "Unable to connect to the Institute 360 server. Please try again.",
+        currentChat.messages.push({
+            text: error.message || "Unable to connect to the Institute 360 server. Please try again.",
             sender: "bot"
-        };
-
-        currentChat.messages.push(errorMessage);
+        });
 
         saveChats();
 
         if (activeChatId === chatId) {
             renderChat();
         }
+
+        console.error("Chat API Error:", error);
     }
 }
 
@@ -1012,6 +794,7 @@ userInput.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) {
 
         event.preventDefault();
+
         sendMessage();
 
     }
@@ -1042,8 +825,6 @@ document.querySelectorAll(".suggestion").forEach(button => {
     button.addEventListener("click", () => {
 
         userInput.value = button.dataset.prompt;
-
-        userInput.dispatchEvent(new Event("input"));
 
         sendMessage();
 
@@ -1090,19 +871,7 @@ themeBtn.addEventListener("click", () => {
 });
 
 
-// RESTORE SAVED THEME
-
-const savedTheme = localStorage.getItem("novaTheme");
-
-if (savedTheme !== null) {
-
-    setTheme(savedTheme === "dark");
-
-} else {
-
-    updateThemeButton();
-
-}
+setTheme(localStorage.getItem("novaTheme") === "dark");
 
 
 // =====================================
@@ -1147,8 +916,11 @@ if (SpeechRecognition) {
     recognition = new SpeechRecognition();
 
     recognition.lang = "en-IN";
+
     recognition.continuous = false;
+
     recognition.interimResults = false;
+
 
     recognition.onresult = event => {
 
@@ -1163,6 +935,7 @@ if (SpeechRecognition) {
 
     };
 
+
     recognition.onend = () => {
 
         isRecording = false;
@@ -1170,6 +943,7 @@ if (SpeechRecognition) {
         voiceBtn.classList.remove("recording");
 
     };
+
 
     recognition.onerror = () => {
 
@@ -1187,6 +961,7 @@ voiceBtn.addEventListener("click", () => {
     if (!recognition) {
 
         alert("Voice input is not supported in this browser.");
+
         return;
 
     }
@@ -1194,6 +969,7 @@ voiceBtn.addEventListener("click", () => {
     if (isRecording) {
 
         recognition.stop();
+
         return;
 
     }
@@ -1223,17 +999,7 @@ function scrollToBottom() {
 
     const chatArea = document.getElementById("chatArea");
 
-    requestAnimationFrame(() => {
-
-        chatArea.scrollTo({
-
-            top: chatArea.scrollHeight,
-
-            behavior: "smooth"
-
-        });
-
-    });
+    chatArea.scrollTop = chatArea.scrollHeight;
 
 }
 
@@ -1244,21 +1010,7 @@ function scrollToBottom() {
 
 renderHistory();
 
-
-// RESTORE MOST RECENT CHAT
-
-if (chats.length > 0) {
-
-    activeChatId = chats[0].id;
-
-    renderChat();
-    renderHistory();
-
-} else {
-
-    welcome.style.display = "block";
-
-}
+welcome.style.display = "block";
 // =====================================
 // ADMIN BUTTON NAVIGATION
 // =====================================
@@ -1270,4 +1022,3 @@ if (adminBtn) {
         window.location.href = "admin.html";
     });
 }
-
